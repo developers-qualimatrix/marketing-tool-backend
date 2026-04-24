@@ -10,6 +10,7 @@
     "seed": "tsx src/scripts/seed.ts",
     "worker:lead": "tsx src/services/lead.worker.ts",
     "worker:social": "tsx src/services/social.worker.ts",
+    "worker:engagement": "tsx src/services/engagement-sync.worker.ts",
     "scheduler:social": "tsx src/services/social.scheduler.ts",
     "typecheck": "tsc --noEmit"
   },

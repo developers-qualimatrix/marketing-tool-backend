@@ -7,6 +7,9 @@ import {
 } from "../middlewares/auth.middleware";
 import { validate } from "../middlewares/validate.middleware";
 import {
+  aiGenerateContentSchema,
+  aiHashtagsSchema,
+  aiOptimalTimeSchema,
   createSocialAccountSchema,
   createSocialPostSchema,
   socialAccountParamsSchema,
@@ -18,6 +21,8 @@ import {
 } from "../validators/social.validators";
 
 const socialRouter = Router();
+
+// ── Account endpoints ──────────────────────────────────────────────
 
 socialRouter.get(
   "/accounts/:businessId",
@@ -50,6 +55,8 @@ socialRouter.patch(
   authorizeBusinessAccess({ permissions: ["social:manage"] }),
   socialController.updateAccountTokens,
 );
+
+// ── Post endpoints ─────────────────────────────────────────────────
 
 socialRouter.get(
   "/posts/:businessId",
@@ -102,6 +109,51 @@ socialRouter.post(
   }),
   authorizeBusinessAccess({ permissions: ["social:manage"] }),
   socialController.publishNow,
+);
+
+socialRouter.get(
+  "/posts/:businessId/:postId/engagement",
+  authenticate,
+  validate({
+    params: socialPostParamsSchema,
+  }),
+  authorizeBusinessAccess({ permissions: ["social:view"] }),
+  socialController.getPostEngagement,
+);
+
+// ── AI endpoints ───────────────────────────────────────────────────
+
+socialRouter.post(
+  "/ai/:businessId/generate",
+  authenticate,
+  validate({
+    params: socialBusinessParamsSchema,
+    body: aiGenerateContentSchema,
+  }),
+  authorizeBusinessAccess({ permissions: ["social:manage"] }),
+  socialController.generateAiContent,
+);
+
+socialRouter.post(
+  "/ai/:businessId/hashtags",
+  authenticate,
+  validate({
+    params: socialBusinessParamsSchema,
+    body: aiHashtagsSchema,
+  }),
+  authorizeBusinessAccess({ permissions: ["social:manage"] }),
+  socialController.suggestHashtags,
+);
+
+socialRouter.post(
+  "/ai/:businessId/optimal-time",
+  authenticate,
+  validate({
+    params: socialBusinessParamsSchema,
+    body: aiOptimalTimeSchema,
+  }),
+  authorizeBusinessAccess({ permissions: ["social:manage"] }),
+  socialController.suggestOptimalTime,
 );
 
 export default socialRouter;

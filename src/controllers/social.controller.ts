@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import { asyncHandler } from "../common/async-handler";
+import { aiService } from "../services/ai.service";
 import { socialAccountService } from "../services/social-account.service";
 import { socialPostService } from "../services/social-post.service";
 
@@ -80,6 +81,41 @@ export const socialController = {
       req.params.businessId,
       req.params.postId,
     );
+
+    res.status(200).json({
+      data: result,
+    });
+  }),
+
+  getPostEngagement: asyncHandler(async (req: Request, res: Response) => {
+    const result = await socialPostService.getEngagement(
+      req.params.businessId,
+      req.params.postId,
+    );
+
+    res.status(200).json({
+      data: result,
+    });
+  }),
+
+  generateAiContent: asyncHandler(async (req: Request, res: Response) => {
+    const result = await aiService.generateContent(req.body);
+
+    res.status(200).json({
+      data: result,
+    });
+  }),
+
+  suggestHashtags: asyncHandler(async (req: Request, res: Response) => {
+    const result = await aiService.suggestHashtags(req.body);
+
+    res.status(200).json({
+      data: result,
+    });
+  }),
+
+  suggestOptimalTime: asyncHandler(async (req: Request, res: Response) => {
+    const result = await aiService.suggestOptimalTime(req.body);
 
     res.status(200).json({
       data: result,

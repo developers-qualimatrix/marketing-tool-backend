@@ -12,6 +12,9 @@ let socialPublishingWorker: Worker<SocialPublishingJobData> | null = null;
 const maskToken = (token: string) =>
   token.length <= 8 ? "********" : `${token.slice(0, 4)}...${token.slice(-4)}`;
 
+const generateProviderPostId = (provider: string) =>
+  `${provider}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
 const publishToProvider = async ({
   provider,
   providerAccountId,
@@ -19,12 +22,12 @@ const publishToProvider = async ({
   mediaUrls,
   accessToken,
 }: {
-  provider: "facebook" | "linkedin" | "twitter";
+  provider: "facebook" | "linkedin" | "instagram" | "twitter";
   providerAccountId: string;
   content: string;
   mediaUrls: string[];
   accessToken: string;
-}) => {
+}): Promise<string> => {
   console.log("Stub social publish", {
     provider,
     providerAccountId,
@@ -32,6 +35,9 @@ const publishToProvider = async ({
     mediaCount: mediaUrls.length,
     maskedAccessToken: maskToken(accessToken),
   });
+
+  // Return a simulated provider post ID
+  return generateProviderPostId(provider);
 };
 
 const processSocialPublishingJob = async ({ postId }: SocialPublishingJobData) => {
@@ -51,7 +57,7 @@ const processSocialPublishingJob = async ({ postId }: SocialPublishingJobData) =
 
   const account = await socialAccountService.getDecryptedById(post.accountId.toString());
 
-  await publishToProvider({
+  const providerPostId = await publishToProvider({
     provider: account.provider,
     providerAccountId: account.providerAccountId,
     content: post.content,
@@ -59,11 +65,16 @@ const processSocialPublishingJob = async ({ postId }: SocialPublishingJobData) =
     accessToken: account.accessToken,
   });
 
-  await socialPostRepository.updateStatusById(post.id, "Published");
+  await socialPostRepository.updateById(post.id, {
+    status: "Published",
+    providerPostId,
+    publishedAt: new Date(),
+  });
 
   return {
     postId: post.id,
     status: "Published",
+    providerPostId,
   };
 };
 

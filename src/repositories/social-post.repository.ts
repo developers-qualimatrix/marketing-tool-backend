@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 
 import { SocialPostModel } from "../models/social-post.model";
-import type { SocialPostStatus } from "../types/social-post";
+import type { EngagementMetrics, SocialPostStatus } from "../types/social-post";
 
 export const socialPostRepository = {
   create: (payload: Record<string, unknown>) => SocialPostModel.create(payload),
@@ -50,6 +50,15 @@ export const socialPostRepository = {
       .sort({ scheduledAt: 1 })
       .limit(limit),
 
+  findPublishedPostsForSync: (limit = 50) =>
+    SocialPostModel.find({
+      status: "Published",
+      providerPostId: { $ne: null },
+      deletedAt: null,
+    })
+      .sort({ publishedAt: -1 })
+      .limit(limit),
+
   updateById: (postId: string | Types.ObjectId, payload: Record<string, unknown>) =>
     SocialPostModel.findOneAndUpdate(
       {
@@ -75,6 +84,29 @@ export const socialPostRepository = {
       },
       {
         $set: { status },
+      },
+      {
+        new: true,
+      },
+    ),
+
+  updateEngagementById: (
+    postId: string | Types.ObjectId,
+    engagement: EngagementMetrics,
+  ) =>
+    SocialPostModel.findOneAndUpdate(
+      {
+        _id: postId,
+        deletedAt: null,
+      },
+      {
+        $set: {
+          "engagement.likes": engagement.likes,
+          "engagement.shares": engagement.shares,
+          "engagement.comments": engagement.comments,
+          "engagement.impressions": engagement.impressions,
+          "engagement.clicks": engagement.clicks,
+        },
       },
       {
         new: true,

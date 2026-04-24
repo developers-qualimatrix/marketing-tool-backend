@@ -229,6 +229,15 @@ export const serializeSocialPost = (post: {
   mediaUrls?: string[];
   scheduledAt: Date;
   status: string;
+  providerPostId?: string | null;
+  publishedAt?: Date | null;
+  engagement?: {
+    likes?: number;
+    shares?: number;
+    comments?: number;
+    impressions?: number;
+    clicks?: number;
+  };
   schemaVersion: number;
   metadata: unknown;
   createdAt: Date;
@@ -241,6 +250,15 @@ export const serializeSocialPost = (post: {
   mediaUrls: post.mediaUrls ?? [],
   scheduledAt: post.scheduledAt,
   status: post.status,
+  providerPostId: post.providerPostId ?? null,
+  publishedAt: post.publishedAt ?? null,
+  engagement: {
+    likes: post.engagement?.likes ?? 0,
+    shares: post.engagement?.shares ?? 0,
+    comments: post.engagement?.comments ?? 0,
+    impressions: post.engagement?.impressions ?? 0,
+    clicks: post.engagement?.clicks ?? 0,
+  },
   schemaVersion: post.schemaVersion,
   metadata: mapToObject(post.metadata),
   createdAt: post.createdAt,

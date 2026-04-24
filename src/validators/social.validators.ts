@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { SOCIAL_PROVIDERS } from "../types/social-account";
 import { SOCIAL_POST_STATUSES } from "../types/social-post";
+import { AI_TONES, AI_CONTENT_LENGTHS } from "../types/ai";
 import { mongoIdSchema } from "./common.validators";
 
 const metadataSchema = z.record(z.string(), z.unknown()).optional();
@@ -79,3 +80,26 @@ export const updateSocialPostSchema = z
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one field must be provided",
   });
+
+export const aiGenerateContentSchema = z
+  .object({
+    prompt: z.string().trim().min(5).max(500),
+    provider: z.enum(SOCIAL_PROVIDERS),
+    tone: z.enum(AI_TONES).default("professional"),
+    contentLength: z.enum(AI_CONTENT_LENGTHS).default("medium"),
+  })
+  .strict();
+
+export const aiHashtagsSchema = z
+  .object({
+    content: z.string().trim().min(5).max(5_000),
+    provider: z.enum(SOCIAL_PROVIDERS),
+  })
+  .strict();
+
+export const aiOptimalTimeSchema = z
+  .object({
+    provider: z.enum(SOCIAL_PROVIDERS),
+    timezone: z.string().trim().min(2).max(60).default("UTC"),
+  })
+  .strict();

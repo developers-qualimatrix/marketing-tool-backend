@@ -4,7 +4,9 @@ import { businessRepository } from "../repositories/business.repository";
 import { socialAccountRepository } from "../repositories/social-account.repository";
 import { socialPostRepository } from "../repositories/social-post.repository";
 import type { CreateSocialPostInput, SocialPostStatus } from "../types/social-post";
+import { EMPTY_ENGAGEMENT } from "../types/social-post";
 import { socialPublishingService } from "./social-publishing.service";
+import { aiService } from "./ai.service";
 
 const assertBusinessExists = async (businessId: string) => {
   const business = await businessRepository.findById(businessId);
@@ -63,6 +65,9 @@ const buildSocialPostPayload = (
   mediaUrls: normalizeMediaUrls(input.mediaUrls),
   scheduledAt: input.scheduledAt,
   status: input.status,
+  providerPostId: null,
+  publishedAt: null,
+  engagement: { ...EMPTY_ENGAGEMENT },
   schemaVersion: input.schemaVersion ?? 1,
   metadata: input.metadata ?? {},
   deletedAt: input.deletedAt ?? null,
@@ -174,5 +179,32 @@ export const socialPostService = {
     await socialPublishingService.enqueuePost(updatedPost.id);
 
     return serializeSocialPost(updatedPost);
+  },
+
+  getEngagement: async (businessId: string, postId: string) => {
+    const post = await socialPostRepository.findByIdAndBusinessId(postId, businessId);
+
+    if (!post) {
+      throw AppError.notFound("Social post not found");
+    }
+
+    const engagement = {
+      likes: post.engagement?.likes ?? 0,
+      shares: post.engagement?.shares ?? 0,
+      comments: post.engagement?.comments ?? 0,
+      impressions: post.engagement?.impressions ?? 0,
+      clicks: post.engagement?.clicks ?? 0,
+    };
+
+    const analysis = await aiService.analyzeEngagement(engagement);
+
+    return {
+      postId: post.id,
+      status: post.status,
+      providerPostId: post.providerPostId ?? null,
+      publishedAt: post.publishedAt ?? null,
+      engagement,
+      ai: analysis,
+    };
   },
 };

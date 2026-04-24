@@ -2,7 +2,7 @@ import type { Types } from "mongoose";
 
 import type { BusinessScopedDocumentFields } from "./persistence";
 
-export const SOCIAL_PROVIDERS = ["facebook", "linkedin", "twitter"] as const;
+export const SOCIAL_PROVIDERS = ["facebook", "linkedin", "instagram", "twitter"] as const;
 
 export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
 
